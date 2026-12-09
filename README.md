@@ -6,7 +6,23 @@
 
 SmartStock & Sales Analytics es una aplicación de escritorio desarrollada en Python para la gestión de inventario y el registro de ventas y entradas de productos.
 
-El sistema permite administrar productos, consultar existencias, identificar productos con stock bajo, registrar entradas de mercancía y realizar ventas mediante un carrito de compras. También permite consultar el historial de movimientos para facilitar el control del inventario.
+El sistema permite administrar productos, consultar existencias, identificar productos con stock bajo, registrar entradas de mercancía y realizar ventas mediante un carrito de compras. También permite consultar el historial de movimientos y analizar las ventas con un dashboard de indicadores y gráficos.
+
+# Funcionalidades:
+
+-Gestión de productos: registrar, modificar, buscar y eliminar productos.
+
+-Alertas de stock bajo: los productos con existencias iguales o menores al mínimo se resaltan y se avisan después de cada venta.
+
+-Entradas de mercadería: aumentan el stock y guardan proveedor y nota, con historial.
+
+-Ventas: carrito de compras, validación de existencias, descuento automático del inventario e historial de ventas.
+
+-Dashboard de ventas: ventas realizadas, ingresos totales, unidades vendidas, venta promedio, productos más vendidos e ingresos por día o por mes.
+
+# Manual de usuario:
+
+El manual de usuario se encuentra en el archivo Manual_de_usuario_SmartStock.pdf.
 
 # Integrantes:
 
@@ -36,6 +52,8 @@ packaging | Versión: 26.3
 
 SQLite | Versión: 3.50.4
 
+Matplotlib | Versión: 3.11.2
+
 # Instalacion y ejecucion
 
 1. Descargar el proyecto:
@@ -62,4 +80,11 @@ py -m pip install -r requirements.txt
 -En la misma terminal, ejecutar:
 py app.py
 
-Una vez completados estos pasos, SmartStock & Sales Analytics estara lista para utilizarse
+Una vez completados estos pasos, SmartStock & Sales Analytics estara lista para utilizarse.
+
+5. Datos de ejemplo (opcional):
+
+-La base de datos smartstock.db ya incluye productos, entradas y ventas de ejemplo. Para volver a cargarlos desde cero se ejecuta:
+py datos_ejemplo.py
+
+-Este comando borra los datos existentes, por lo que no debe usarse con informacion real.
