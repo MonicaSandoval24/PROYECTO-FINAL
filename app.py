@@ -3,6 +3,7 @@ import customtkinter as ctk
 from tkinter import messagebox
 
 from database import conexion, inicializar
+from views.dashboard_view import DashboardWindow
 from views.entradas_view import EntradasWindow
 from views.ventas_view import VentasWindow
 
@@ -19,6 +20,7 @@ class SmartStockApp(ctk.CTk):
         self.selected_product_id = None
         self.ventas_window = None
         self.entradas_window = None
+        self.dashboard_window = None
 
         self.create_database()
         self.create_interface()
@@ -63,9 +65,10 @@ class SmartStockApp(ctk.CTk):
 
         self.add_menu_button(sidebar, "🛒  Ventas", self.open_ventas)
         self.add_menu_button(sidebar, "📥  Entradas", self.open_entradas)
+        self.add_menu_button(sidebar, "📊  Dashboard", self.open_dashboard)
 
         ctk.CTkLabel(
-            sidebar, text="Segundo avance\nInventario, ventas y entradas",
+            sidebar, text="Versión final\nInventario, ventas, entradas\ny análisis de ventas",
             font=("Arial", 12), text_color="#BFDBFE",
             justify="left"
         ).pack(side="bottom", anchor="w", padx=20, pady=25)
@@ -93,19 +96,12 @@ class SmartStockApp(ctk.CTk):
         for col in range(3):
             summary.grid_columnconfigure(col, weight=1)
 
-        self.total_value = ctk.CTkLabel(summary, text="0",
-                                        font=("Arial", 25, "bold"),
-                                        text_color="#0F172A")
-        self.low_value = ctk.CTkLabel(summary, text="0",
-                                      font=("Arial", 25, "bold"),
-                                      text_color="#DC2626")
-        self.units_value = ctk.CTkLabel(summary, text="0",
-                                        font=("Arial", 25, "bold"),
-                                        text_color="#0F172A")
-
-        self.create_stat_card(summary, 0, "Productos registrados", self.total_value)
-        self.create_stat_card(summary, 1, "Productos con stock bajo", self.low_value)
-        self.create_stat_card(summary, 2, "Unidades disponibles", self.units_value)
+        self.total_value = self.create_stat_card(
+            summary, 0, "Productos registrados", "#0F172A")
+        self.low_value = self.create_stat_card(
+            summary, 1, "Productos con stock bajo", "#DC2626")
+        self.units_value = self.create_stat_card(
+            summary, 2, "Unidades disponibles", "#0F172A")
 
         # Formulario
         form = ctk.CTkFrame(main, fg_color="white", corner_radius=12)
@@ -141,7 +137,7 @@ class SmartStockApp(ctk.CTk):
         inventory = ctk.CTkFrame(main, fg_color="white", corner_radius=12)
         inventory.grid(row=3, column=0, sticky="nsew", padx=28, pady=(5, 24))
         inventory.grid_columnconfigure(0, weight=1)
-        inventory.grid_rowconfigure(2, weight=1)
+        inventory.grid_rowconfigure(3, weight=1)
 
         top = ctk.CTkFrame(inventory, fg_color="transparent")
         top.grid(row=0, column=0, sticky="ew", padx=16, pady=(14, 8))
@@ -188,7 +184,7 @@ class SmartStockApp(ctk.CTk):
             inventory, fg_color="white", corner_radius=0
         )
         self.rows_frame.grid(row=3, column=0, sticky="nsew", padx=16, pady=(0, 12))
-        self.rows_frame.grid_columnconfigure((0, 1, 2, 3, 4, 5), weight=1)
+        self.rows_frame.grid_columnconfigure(0, weight=1)
 
         ctk.CTkLabel(
             inventory, text="Selecciona una fila para modificar o eliminar un producto.",
@@ -204,7 +200,7 @@ class SmartStockApp(ctk.CTk):
 
     def open_ventas(self):
         if self.ventas_window is None or not self.ventas_window.winfo_exists():
-            self.ventas_window = VentasWindow(self, al_cambiar=self.load_products)
+            self.ventas_window = VentasWindow(self, al_cambiar=self.after_movement)
         else:
             self.ventas_window.recargar_productos()
             self.ventas_window.lift()
@@ -212,18 +208,36 @@ class SmartStockApp(ctk.CTk):
 
     def open_entradas(self):
         if self.entradas_window is None or not self.entradas_window.winfo_exists():
-            self.entradas_window = EntradasWindow(self, al_cambiar=self.load_products)
+            self.entradas_window = EntradasWindow(self, al_cambiar=self.after_movement)
         else:
             self.entradas_window.recargar_productos()
             self.entradas_window.lift()
             self.entradas_window.focus_force()
 
+    def open_dashboard(self):
+        if self.dashboard_window is None or not self.dashboard_window.winfo_exists():
+            self.dashboard_window = DashboardWindow(self)
+        else:
+            self.dashboard_window.recargar()
+            self.dashboard_window.lift()
+            self.dashboard_window.focus_force()
+
     def refresh_windows(self):
         for window in (self.ventas_window, self.entradas_window):
             if window is not None and window.winfo_exists():
                 window.recargar_productos()
+        self.refresh_dashboard()
 
-    def create_stat_card(self, parent, column, title, value_label):
+    def refresh_dashboard(self):
+        if self.dashboard_window is not None and self.dashboard_window.winfo_exists():
+            self.dashboard_window.recargar()
+
+    def after_movement(self):
+        # Se llama al registrar una venta o una entrada
+        self.load_products()
+        self.refresh_dashboard()
+
+    def create_stat_card(self, parent, column, title, color):
         card = ctk.CTkFrame(parent, fg_color="white", corner_radius=12)
         card.grid(row=0, column=column, sticky="ew", padx=6, pady=4)
         card.grid_columnconfigure(0, weight=1)
@@ -233,9 +247,13 @@ class SmartStockApp(ctk.CTk):
             text_color="#64748B"
         ).grid(row=0, column=0, sticky="w", padx=15, pady=(12, 2))
 
+        # La etiqueta del valor se crea dentro de la tarjeta
+        value_label = ctk.CTkLabel(card, text="0", font=("Arial", 25, "bold"),
+                                   text_color=color)
         value_label.grid(
             row=1, column=0, sticky="w", padx=15, pady=(0, 12)
         )
+        return value_label
 
     def add_field(self, parent, label, row, column):
         ctk.CTkLabel(parent, text=label, font=("Arial", 11),
